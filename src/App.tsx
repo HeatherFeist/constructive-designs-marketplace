@@ -17,6 +17,7 @@ import { CheckoutSuccess } from './components/checkout/CheckoutSuccess';
 import { CheckoutCancel } from './components/checkout/CheckoutCancel';
 import StorefrontPage from './components/store/StorefrontPage';
 import BrowseStore from './components/store/BrowseStore';
+import BrowseTrade from './components/trade/BrowseTrade';
 import StoreDirectory from './components/directory/StoreDirectory';
 import MemberRegistration from './components/membership/MemberRegistration';
 import ErrorBoundary from './components/common/ErrorBoundary';
@@ -97,6 +98,10 @@ const router = createBrowserRouter([
       {
         path: 'store/browse',
         element: <BrowseStore />
+      },
+      {
+        path: 'trade',
+        element: <BrowseTrade />
       },
       {
         path: 'store/directory',

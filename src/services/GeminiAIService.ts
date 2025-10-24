@@ -40,7 +40,12 @@ export class GeminiAIService {
     price?: number;
   }): Promise<string> {
     try {
+      // Reinitialize to pick up any new API key
+      this.reinitialize();
+      
       // Check if API key is available
+      console.log('🔑 API Key Status:', this.apiKey ? `Found (${this.apiKey.substring(0, 10)}...)` : 'NOT FOUND');
+      
       if (!this.apiKey || this.apiKey === 'your_openai_api_key_here') {
         throw new Error('OpenAI API key not configured. Please add your API key in Settings > AI Settings.');
       }

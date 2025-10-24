@@ -49,6 +49,15 @@ export default function Header() {
                   Auctions
                 </Link>
                 
+                <Link
+                  to="/trade"
+                  className={`font-medium transition-colors ${
+                    location.pathname === '/trade' ? 'text-white font-bold' : 'text-purple-100 hover:text-white'
+                  }`}
+                >
+                  Trade
+                </Link>
+                
                 {/* Store Directory Dropdown */}
                 <div className="relative group">
                   <button className="font-medium text-purple-100 hover:text-white transition-colors flex items-center space-x-1">
@@ -260,6 +269,14 @@ export default function Header() {
                 className="block w-full text-left px-4 py-2 text-white hover:bg-white/20 rounded-lg"
               >
                 Auctions
+              </Link>
+              
+              <Link
+                to="/trade"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block w-full text-left px-4 py-2 text-white hover:bg-white/20 rounded-lg"
+              >
+                Trade
               </Link>
               
               <div className="text-xs font-semibold text-white/60 px-4 py-1">STORES</div>

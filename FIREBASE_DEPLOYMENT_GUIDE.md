@@ -19,7 +19,7 @@ npm install -g firebase-tools
 ## Step 2: Login to Firebase
 
 ```bash
-firebase login
+Y
 ```
 
 This will open a browser - **sign in with your constructivedesignsinc.org email**.

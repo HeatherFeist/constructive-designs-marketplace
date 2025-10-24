@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, Plus, ArrowLeft, Sparkles, Wand2, DollarSign, Lightbulb } from 'lucide-react';
+import { X, Plus, ArrowLeft, Sparkles, Wand2, DollarSign, Lightbulb, Repeat } from 'lucide-react';
 import { supabase, Category, DeliveryOption } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
 import { geminiAIService } from '../../services/GeminiAIService';
@@ -29,7 +29,7 @@ export default function CreateListing() {
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState('');
-  const [listingType, setListingType] = useState<'auction' | 'store'>('store');
+  const [listingType, setListingType] = useState<'auction' | 'store' | 'trade'>('store');
   
   // AI Assistant states
   const [generatingDescription, setGeneratingDescription] = useState(false);
@@ -55,6 +55,9 @@ export default function CreateListing() {
     stock_quantity: '1',
     compare_at_price: '',
     allow_offers: false,
+    // Trade-specific fields
+    trade_for: '',
+    trade_preferences: '',
     // Delivery options
     delivery_options: [] as DeliveryOption[],
     seller_address: '',
@@ -387,7 +390,7 @@ export default function CreateListing() {
         listingData.bid_increment = parseFloat(formData.bid_increment);
         listingData.end_time = endTime.toISOString();
         listingData.stock_quantity = 1;
-      } else {
+      } else if (listingType === 'store') {
         // Store item fields
         listingData.starting_bid = parseFloat(formData.starting_bid); // Use starting_bid as price field
         listingData.current_bid = parseFloat(formData.starting_bid);
@@ -395,12 +398,25 @@ export default function CreateListing() {
         listingData.compare_at_price = formData.compare_at_price ? parseFloat(formData.compare_at_price) : null;
         listingData.allow_offers = formData.allow_offers;
         // No end_time, bid_increment, duration for store items
+      } else if (listingType === 'trade') {
+        // Trade/barter item fields
+        listingData.starting_bid = 0; // No money involved
+        listingData.current_bid = 0;
+        listingData.stock_quantity = 1;
+        listingData.trade_for = formData.trade_for;
+        listingData.trade_preferences = formData.trade_preferences;
+        listingData.allow_offers = true; // Always allow trade offers
+        // No end_time, no prices
       }
 
       // Add delivery options (for both auction and store)
       listingData.delivery_options = formData.delivery_options;
       listingData.seller_address = formData.seller_address || null;
       listingData.pickup_instructions = formData.pickup_instructions || null;
+
+      // Debug: Log what we're sending to the database
+      console.log('🎯 Creating listing with type:', listingData.listing_type);
+      console.log('📦 Full listing data:', JSON.stringify(listingData, null, 2));
 
       const { error: insertError } = await supabase
         .from('listings')
@@ -819,7 +835,7 @@ export default function CreateListing() {
                   </select>
                 </div>
               </>
-            ) : (
+            ) : listingType === 'store' ? (
               <StorePricingFields
                 price={formData.buy_now_price}
                 compareAtPrice={formData.compare_at_price}
@@ -838,6 +854,48 @@ export default function CreateListing() {
                   setFormData({ ...formData, [mappedField]: value });
                 }}
               />
+            ) : (
+              /* Trade/Barter Fields */
+              <div className="space-y-6 bg-blue-50 p-6 rounded-lg border-2 border-blue-200">
+                <div className="flex items-center space-x-2 text-blue-700 mb-4">
+                  <Repeat size={24} />
+                  <h3 className="text-lg font-semibold">Trade/Barter Details</h3>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    What are you looking for in trade? *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.trade_for}
+                    onChange={(e) => setFormData({ ...formData, trade_for: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="e.g., Vintage camera, Power tools, Musical instruments"
+                    required
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Be specific about what you'd like to trade for</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Trade Preferences (Optional)
+                  </label>
+                  <textarea
+                    value={formData.trade_preferences}
+                    onChange={(e) => setFormData({ ...formData, trade_preferences: e.target.value })}
+                    rows={4}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Additional details about trades you're willing to consider, condition requirements, etc."
+                  />
+                </div>
+
+                <div className="bg-blue-100 p-4 rounded-lg">
+                  <p className="text-sm text-blue-800">
+                    💡 <strong>Tip:</strong> No money is exchanged in trade listings. Interested traders will contact you directly to arrange the exchange.
+                  </p>
+                </div>
+              </div>
             )}
 
             {/* Delivery Options */}
